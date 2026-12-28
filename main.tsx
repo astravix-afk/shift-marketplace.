@@ -17,13 +17,17 @@ import { brand, catalog, categories, type Item } from "./registry";
 import "@fontsource-variable/inter";
 import "./style.css";
 document.documentElement.style.setProperty("--accent", brand.accent);
-const [, route, id] = location.pathname.split("/");
+const siteBase = import.meta.env.BASE_URL.replace(/\/$/, "");
+function siteUrl(url: string | undefined) {
+  return url?.startsWith("/") && !url.startsWith("//") ? siteBase + url : url;
+}
+const [, route, id] = location.pathname.slice(siteBase.length).split("/");
 const current = catalog.find((t) => t.id === id);
 const money = (t: Item) => (t.price ? "$" + t.price : "Free");
 const path = (t: Item) => "/template/" + t.id;
 function Logo() {
   return (
-    <a className="logo" href="/">
+    <a className="logo" href={siteUrl("/")}>
       <i />
       {brand.name}
     </a>
@@ -45,17 +49,17 @@ function Header() {
             onClick={() => toggle(false)}
             key={url}
             className={route === url ? "on" : ""}
-            href={"/" + url}
+            href={siteUrl("/" + url)}
           >
             {label}
           </a>
         ))}
       </nav>
       <div className="row">
-        <a aria-label="Saved templates" href="/saved">
+        <a aria-label="Saved templates" href={siteUrl("/saved")}>
           <Bookmark size={20} />
         </a>
-        <a className="pill" href="/login">
+        <a className="pill" href={siteUrl("/login")}>
           Sign in <ArrowUpRight size={16} />
         </a>
         <button
@@ -82,7 +86,7 @@ function Poster({ t }: { t: Item }) {
     >
       <img
         loading={t.url ? "eager" : "lazy"}
-        src={"/" + t.art + ".webp"}
+        src={siteUrl("/" + t.art + ".webp")}
         alt=""
       />
       <div>
@@ -132,7 +136,7 @@ function Stage({ pro = false }) {
             : "Discover free and premium templates built to move."}
         </p>
         {!pro && (
-          <a className="pill white" href="/templates">
+          <a className="pill white" href={siteUrl("/templates")}>
             Explore templates <ArrowUpRight size={18} />
           </a>
         )}
@@ -157,7 +161,7 @@ function Stage({ pro = false }) {
           return (
             <a
               key={t.id}
-              href={path(t)}
+              href={siteUrl(path(t))}
               tabIndex={!side && d ? -1 : 0}
               aria-label={"View " + t.name}
               className={
@@ -222,18 +226,18 @@ function Grid({ items }: { items: Item[] }) {
     <div className="grid">
       {items.map((t) => (
         <article key={t.id}>
-          <a href={path(t)}>
+          <a href={siteUrl(path(t))}>
             <Poster t={t} />
           </a>
           <div className="row">
-            <a href={path(t)}>{t.name}</a>
+            <a href={siteUrl(path(t))}>{t.name}</a>
             <span>{money(t)}</span>
             <Save t={t} />
           </div>
           <aside>
             {t.category} ·{" "}
             {t.url ? (
-              <a href={"/preview/" + t.id}>Live demo ↗</a>
+              <a href={siteUrl("/preview/" + t.id)}>Live demo ↗</a>
             ) : (
               "Concept only"
             )}
@@ -327,10 +331,13 @@ function Browse() {
           <Grid items={items} />
         ) : (
           <p>
-            No templates here yet. <a href="/templates">Browse everything ↗</a>
+            No templates here yet.{" "}
+            <a href={siteUrl("/templates")}>Browse everything ↗</a>
           </p>
         )}
-        {route === "saved" && <a href="/account">Your dashboard ↗</a>}
+        {route === "saved" && (
+          <a href={siteUrl("/account")}>Your dashboard ↗</a>
+        )}
       </main>
     </>
   );
@@ -347,7 +354,7 @@ function Home() {
         {["Free", "Pro"].map((n, i) => (
           <section key={n}>
             <h2>
-              <a href={"/" + n.toLowerCase()}>{n} collection ↗</a>
+              <a href={siteUrl("/" + n.toLowerCase())}>{n} collection ↗</a>
             </h2>
             <Grid items={catalog.filter((t) => t.url && !!t.price === !!i)} />
           </section>
@@ -355,7 +362,10 @@ function Home() {
       </main>
       <div className="rail">
         {categories.map((c) => (
-          <a key={c} href={"/templates?category=" + encodeURIComponent(c)}>
+          <a
+            key={c}
+            href={siteUrl("/templates?category=" + encodeURIComponent(c))}
+          >
             {c} ↗
           </a>
         ))}
@@ -366,7 +376,7 @@ function Home() {
         <div className="grid">
           {["Editorial zoom", "Fluid parallax", "Spatial reveal"].map(
             (n, i) => (
-              <a key={n} href={"/preview/" + catalog[i].id}>
+              <a key={n} href={siteUrl("/preview/" + catalog[i].id)}>
                 <Poster t={catalog[i]} />
                 {n} ↗
               </a>
@@ -410,7 +420,7 @@ function Home() {
           </details>
         ))}
         <h2>
-          <a href="/templates">
+          <a href={siteUrl("/templates")}>
             Find your next site <mark>↗</mark>
           </a>
         </h2>
@@ -422,7 +432,7 @@ function Detail({ t }: { t: Item }) {
   return (
     <main>
       <div className="detail">
-        <a href={t.url ? "/preview/" + t.id : "#concept"}>
+        <a href={siteUrl(t.url ? "/preview/" + t.id : "#concept")}>
           <Poster t={t} />
         </a>
         <div id="concept">
@@ -440,15 +450,15 @@ function Detail({ t }: { t: Item }) {
           </p>
           {t.url ? (
             <div className="row">
-              <a className="pill white" href={"/preview/" + t.id}>
+              <a className="pill white" href={siteUrl("/preview/" + t.id)}>
                 Live demo ↗
               </a>
               {t.price ? (
-                <a className="pill" href={"/checkout/" + t.id}>
+                <a className="pill" href={siteUrl("/checkout/" + t.id)}>
                   Checkout · {money(t)}
                 </a>
               ) : (
-                <a download href={t.url} className="pill">
+                <a download href={siteUrl(t.url)} className="pill">
                   Get template
                 </a>
               )}
@@ -468,7 +478,7 @@ function Detail({ t }: { t: Item }) {
           <h2>Mobile view</h2>
           <iframe
             title="Mobile view"
-            src={t.url}
+            src={siteUrl(t.url)}
             width="390"
             height="640"
             loading="lazy"
@@ -498,7 +508,7 @@ function Preview({ t }: { t: Item }) {
   return (
     <div className="preview">
       <header>
-        <a href={path(t)}>← {t.name}</a>
+        <a href={siteUrl(path(t))}>← {t.name}</a>
         <div className="row">
           {[Monitor, Tablet, Smartphone].map((Icon, i) => (
             <button
@@ -511,13 +521,13 @@ function Preview({ t }: { t: Item }) {
             </button>
           ))}
         </div>
-        <a href={t.url} target="_blank" rel="noopener">
+        <a href={siteUrl(t.url)} target="_blank" rel="noopener">
           Open ↗
         </a>
       </header>
       <iframe
         title={t.name}
-        src={t.url}
+        src={siteUrl(t.url)}
         style={{
           width,
           maxWidth: "none",
@@ -550,7 +560,7 @@ function Account() {
           </h3>
           <p>Pro license · one project. Payments are not configured.</p>
           <button disabled>Purchase unavailable</button>{" "}
-          <a href={path(current)}>Back to design</a>
+          <a href={siteUrl(path(current))}>Back to design</a>
         </>
       ) : route === "admin" ? (
         <>
@@ -568,7 +578,7 @@ function Account() {
         </>
       ) : route === "account" ? (
         <>
-          <a href="/saved">Saved designs ↗</a>
+          <a href={siteUrl("/saved")}>Saved designs ↗</a>
           <h3>Purchased library</h3>
           <p>Sign-in required for verified downloads.</p>
           <h3>Order history</h3>
@@ -581,10 +591,10 @@ function Account() {
           <input disabled placeholder="Password" />
           <button disabled>{signup ? "Sign up" : "Sign in"}</button>
           <button disabled>Continue with Google</button>
-          <a href={signup ? "/login" : "/signup"}>
+          <a href={siteUrl(signup ? "/login" : "/signup")}>
             {signup ? "Sign in" : "Create account"} ↗
           </a>
-          <a href="/account">Guest dashboard →</a>
+          <a href={siteUrl("/account")}>Guest dashboard →</a>
         </div>
       )}
     </main>
@@ -609,13 +619,13 @@ createRoot(document.getElementById("root")!).render(
         <Account />
       ) : (
         <main>
-          Page unavailable · <a href="/">Home</a>
+          Page unavailable · <a href={siteUrl("/")}>Home</a>
         </main>
       )}
       <footer>
         <Logo />
-        <a href="/templates">Templates</a>
-        <a href="/account">Dashboard</a>
+        <a href={siteUrl("/templates")}>Templates</a>
+        <a href={siteUrl("/account")}>Dashboard</a>
         <a href="#">Back ↑</a>
       </footer>
     </>
