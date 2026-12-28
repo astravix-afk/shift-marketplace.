@@ -197,81 +197,10 @@ p {
   object-fit: cover;
   z-index: -2;
   transition: transform 1s;
-  transform: scale(1.05) translateX(var(--x, 0%));
-}
-.poster:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#0004, transparent 35%, transparent 55%, #0006);
-  z-index: -1;
+  transform: scale(1.025) translateX(var(--x, 0%));
 }
 .poster:hover img {
-  transform: scale(1.13);
-}
-.poster > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 3cqw 4cqw;
-  font-size: 1.7cqw;
-  letter-spacing: 0;
-}
-.poster strong {
-  font-size: 2.3cqw;
-}
-.poster b {
-  padding: 1cqw 2cqw;
-  border: 1px solid #fff7;
-  border-radius: 40px;
-  font-weight: 400;
-}
-.poster em {
-  font: 500 16cqw/1 "Inter Variable";
-  letter-spacing: -0.085em;
-  margin: auto;
-}
-.poster sup {
-  font: normal 3.4cqw Arial;
-  vertical-align: top;
-  display: inline-block;
-  margin: 2.6cqw 0 0 0.8cqw;
-}
-.art0 em,
-.art2 em,
-.art7 em,
-.art8 em {
-  font: normal 16cqw/1 Georgia;
-  letter-spacing: -0.065em;
-}
-.art0 em {
-  text-transform: uppercase;
-  font-size: 14cqw;
-}
-.art2 em {
-  margin: auto auto 0 5%;
-  font-family: Arial;
-}
-.art3 em,
-.art5 em {
-  font-style: italic;
-  text-transform: uppercase;
-}
-.v1.art6 img,
-.v2.art7 img,
-.v3.art8 img,
-.v4.art0 img,
-.v0.art1 img,
-.v1.art2 img,
-.v2.art3 img,
-.v3.art6 img,
-.v4.art7 img,
-.v0.art5 img,
-.v1.art8 img,
-.v3.art4 img,
-.v4.art6 img {
-  filter: hue-rotate(120deg) contrast(1.3);
-  scale: -1 1;
+  transform: scale(1.06);
 }
 .controls {
   justify-content: center;
@@ -533,35 +462,6 @@ iframe {
 .premium h1 {
   font: italic 15vw/0.95 Georgia;
   letter-spacing: -0.075em;
-}
-.concept.v0 em {
-  font: 800 18cqw Arial;
-  text-transform: uppercase;
-  mix-blend-mode: difference;
-}
-.concept.v1 em {
-  font: italic 19cqw Georgia;
-  align-self: start;
-  margin-left: 4cqw;
-}
-.concept.v2 img {
-  width: 55%;
-  left: 45%;
-}
-.concept.v2 em {
-  margin-left: 5%;
-  font-size: 12cqw;
-}
-.concept.v3 em {
-  border: 1px solid;
-  padding: 1cqw 4cqw;
-  border-radius: 50%;
-  font-size: 13cqw;
-}
-.concept.v4 em {
-  letter-spacing: 0.18em;
-  font: normal 8cqw monospace;
-  text-transform: uppercase;
 }
 .grid > a:nth-child(1):hover img {
   transform: scale(1.5);

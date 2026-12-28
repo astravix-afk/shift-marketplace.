@@ -6,9 +6,15 @@ Deploy dist/ at the root of an HTTPS static host. Serve existing files first and
 
 ## Content
 
-Edit brand in registry.ts, the logo and tokens in style.css and static title in index.html. Catalog lines are ordered oldest to newest, with featured priority from the beginning. Append Name|image number|category index|USD price (0 for free)|feature|description. Use unique lowercase-safe single word names. Add public/NUMBER.webp and a matching .artNUMBER style if needed. Add the slug to the live allowlist and adjust the art guard or assign url directly in the mapper. Supply public/demo/slug.html or an HTTPS demo URL that permits framing. Only use trusted demo content. Free downloads currently expect standalone same-origin HTML. Omit url for concept listings. Run node demos.mjs to regenerate the original six demos after editing their stories. Keep their order intact.
+Edit brand in registry.ts, the logo and tokens in style.css and static title in index.html. Catalog lines are ordered oldest to newest, with featured priority from the beginning. Append Name|image number|category index|USD price (0 for free)|feature|description. Use unique lowercase-safe single word names. Supply public/demo/slug.html and public/covers/slug.webp. For an external site override url with a trusted HTTPS address that allows framing. Only use same-origin HTML for Free downloads. Set url to undefined for concepts.
 
-The Free demos allow customization for personal or commercial sites, excluding redistribution as templates. Pro pages are public demonstrations only. No paid production packages are included. The sample imagery is generated with OpenAI ImageGen (source sheet in generated_images, WebP exports in public). Some concepts share art with custom treatments. Inter via Fontsource (OFL) and Lucide icons (ISC). Review product likenesses, brand clearance, licenses and commercial terms before launch.
+### Motion editions
+
+All 24 editions ship as self-contained HTML files. To edit a story, update motion/editions.mjs. Each entry defines its direction, three image numbers, paper and ink colors, masthead, opening caption, two scene descriptions and three selectable entries. Treat copy as trusted HTML. The motion folder contains the layout, scroll controller, 2D choreography and procedural Three.js models. Run `npm run demos` after editing these files. This regenerates public/demo without changing the marketplace. Three.js is bundled inline with its MIT notice for the ten WebGL editions. No external models or CDN calls are needed. The catalog artwork is drawn from two generated photo sheets. The demo modes and numeric examples are illustrative. They do not activate device features or make transactions.
+
+To refresh covers, run `python -m http.server 5295 -b 127.0.0.1 -d public` then `node check-motion.mjs` in another terminal with a WebGL-capable Chromium. Set CHROME to a local executable if needed. Use `node check-motion.mjs mobile` to test phone layouts and no-WebGL fallback without rewriting covers. The ONLY environment variable takes comma-separated slugs for selective runs. Run the generator again after changing covers to update the offline fallbacks.
+
+The Free demos allow customization for personal or commercial sites, excluding redistribution as templates. Pro pages are public demonstrations only. No paid production packages are included. The sample imagery is generated with OpenAI ImageGen (source sheet in generated_images, WebP exports in public). The covers are rendered screenshots of the demos. Inter via Fontsource (OFL) and Lucide icons (ISC). Review product likenesses, brand clearance, licenses and commercial terms before launch.
 
 ## Commercial integration
 
@@ -19,3 +25,5 @@ Use secure HttpOnly sessions, OAuth state and PKCE, origin validation, rate limi
 ## GitHub Pages
 
 Run `npm run build:pages` on Node 24 and publish only the contents of dist to the root of the gh-pages branch. The build targets /shift-marketplace./ including the trailing dot in the repository name. Adjust the base in package.json after renaming. In Settings → Pages, select Deploy from a branch, gh-pages, /(root). Verify your plan supports Pages from private repositories. The rendered site and its browser assets are typically public even if the repository is private. Use this for a demo only. Use a commercial host for the marketplace launch.
+
+For a Pages smoke test, serve the built dist directory mounted at /shift-marketplace./ on 127.0.0.1 port 5188 and run `node qa.mjs` on Linux. It checks all detail pages, preview wrappers, demos and cover assets, then exercises the motion filter, mobile iframe and two interactive demos with reduced motion enabled.

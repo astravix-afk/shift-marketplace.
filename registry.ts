@@ -7,6 +7,7 @@ export type Item = {
   name: string;
   id: string;
   art: number;
+  spatial: boolean;
   category: string;
   price: number;
   feature: string;
@@ -46,14 +47,22 @@ Linea|6|11|119|Assembly sequence|A vivid campaign for modular home objects.`
         id,
         name,
         art: +a,
+        spatial: [
+          "hush",
+          "phase",
+          "sillage",
+          "petal",
+          "flux",
+          "basalt",
+          "object",
+          "linea",
+          "signal",
+          "vault",
+        ].includes(id),
         category: categories[+c],
         price: +p,
         feature,
         description,
-        url:
-          +a < 6 &&
-          ["veyra", "forma", "arche", "strada", "hush", "north"].includes(id)
-            ? "/demo/" + id + ".html"
-            : undefined,
+        url: "/demo/" + id + ".html",
       };
     });

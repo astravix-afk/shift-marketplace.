@@ -11,7 +11,6 @@ import {
   Tablet,
   Smartphone,
   Search,
-  Orbit,
 } from "lucide-react";
 import { brand, catalog, categories, type Item } from "./registry";
 import "@fontsource-variable/inter";
@@ -75,46 +74,17 @@ function Header() {
 }
 function Poster({ t }: { t: Item }) {
   return (
-    <div
-      className={
-        "poster art" +
-        t.art +
-        " v" +
-        (catalog.indexOf(t) % 5) +
-        (t.url ? "" : " concept")
-      }
-    >
+    <div className="poster">
       <img
-        loading={t.url ? "eager" : "lazy"}
-        src={siteUrl("/" + t.art + ".webp")}
-        alt=""
+        loading={catalog.indexOf(t) < 3 ? "eager" : "lazy"}
+        src={siteUrl("/covers/" + t.id + ".webp")}
+        alt={t.name + " website preview"}
       />
-      <div>
-        <strong>
-          {t.art === 1 ? <Orbit size="5cqw" /> : t.name.toUpperCase()}
-        </strong>
-        <span>Overview　　 About　　 Contact</span>
-        <b>Menu　☰</b>
-      </div>
-      <em>
-        {t.name}
-        <sup>®</sup>
-      </em>
-      <div>
-        <span>
-          {[
-            "Collection N°01",
-            "Independent Creative Studio",
-            "Architecture & Interiors",
-          ][t.art] || t.category}
-        </span>
-        <span>Explore　↘</span>
-      </div>
     </div>
   );
 }
 function Stage({ pro = false }) {
-  const list = catalog.filter((t) => t.url && (!pro || t.price));
+  const list = catalog.filter((t) => t.url && (!pro || t.price)).slice(0, 6);
   const [index, set] = useState(1),
     start = useRef(0);
   function move(n: number) {
@@ -237,7 +207,9 @@ function Grid({ items }: { items: Item[] }) {
           <aside>
             {t.category} ·{" "}
             {t.url ? (
-              <a href={siteUrl("/preview/" + t.id)}>Live demo ↗</a>
+              <a href={siteUrl("/preview/" + t.id)}>
+                {t.spatial ? "3D demo" : "Live demo"} ↗
+              </a>
             ) : (
               "Concept only"
             )}
@@ -248,6 +220,11 @@ function Grid({ items }: { items: Item[] }) {
   );
 }
 function Browse() {
+  const [motion, setMotion] = useState(
+    new URLSearchParams(location.search).get("motion") === "3d"
+      ? "Interactive 3D"
+      : "All motion",
+  );
   const [q, Q] = useState(""),
     [category, C] = useState(
       new URLSearchParams(location.search).get("category") || "",
@@ -268,6 +245,8 @@ function Browse() {
       (route !== "free" || !t.price) &&
       (route !== "pro" || t.price) &&
       (!category || t.category === category) &&
+      (motion === "All motion" ||
+        t.spatial === (motion === "Interactive 3D")) &&
       (tier === "All" || (tier === "Free") === !t.price) &&
       (t.name + " " + t.category + " " + t.description)
         .toLowerCase()
@@ -303,6 +282,12 @@ function Browse() {
           </label>
           {[
             ["Category", category, C, ["", ...categories]],
+            [
+              "Motion",
+              motion,
+              setMotion,
+              ["All motion", "Interactive 3D", "Editorial"],
+            ],
             ...(["free", "pro"].includes(route)
               ? []
               : [["Collection", tier, T, ["All", "Free", "Pro"]] as const]),
@@ -356,7 +341,11 @@ function Home() {
             <h2>
               <a href={siteUrl("/" + n.toLowerCase())}>{n} collection ↗</a>
             </h2>
-            <Grid items={catalog.filter((t) => t.url && !!t.price === !!i)} />
+            <Grid
+              items={catalog
+                .filter((t) => t.url && !!t.price === !!i)
+                .slice(0, 3)}
+            />
           </section>
         ))}
       </main>
@@ -374,10 +363,13 @@ function Home() {
         <small>Motion studies</small>
         <h2>Try it in motion.</h2>
         <div className="grid">
-          {["Editorial zoom", "Fluid parallax", "Spatial reveal"].map(
+          {["Runway reveal", "Exploded headphones", "Charging case"].map(
             (n, i) => (
-              <a key={n} href={siteUrl("/preview/" + catalog[i].id)}>
-                <Poster t={catalog[i]} />
+              <a
+                key={n}
+                href={siteUrl("/preview/" + catalog[[0, 4, 11][i]].id)}
+              >
+                <Poster t={catalog[[0, 4, 11][i]]} />
                 {n} ↗
               </a>
             ),
@@ -444,9 +436,14 @@ function Detail({ t }: { t: Item }) {
           </h2>
           <p>{t.description}</p>
           <p>
+            {t.spatial
+              ? "Scroll through the model and drag to rotate it."
+              : "Scroll through the story and explore the final collection."}
+          </p>
+          <p>
             {t.url ? "Includes" : "Concept"} · {t.feature}
             <br />
-            HTML / CSS / JavaScript
+            HTML / CSS / JavaScript{t.spatial && " / Three.js"}
           </p>
           {t.url ? (
             <div className="row">
